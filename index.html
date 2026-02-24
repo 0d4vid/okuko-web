@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okuko | Fast-Food, Good-Food Camerounais</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        okuko: {
+                            red: '#D62828',      /* Primary Accent */
+                            yellow: '#FCBF49',   /* Secondary Accent */
+                            white: '#FFFFFF',    /* Base */
+                            dark: '#0f0f0f',     /* Text */
+                            gray: '#F7F7F7',     /* Secondary Base */
+                            light: '#FAFAFA'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Oswald', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    spacing: {
+                        '128': '32rem',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #0f0f0f;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFFFF; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D62828; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b91c1c; 
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #D62828;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nav-scrolled {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+            padding-top: 1.2rem !important;
+            padding-bottom: 1.2rem !important;
+        }
+
+        /* Button Hover Effects */
+        .btn-hover {
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s;
+            z-index: 1;
+        }
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #FCBF49;
+            transition: transform 0.4s cubic-bezier(0.7, 0, 0.3, 1);
+            z-index: -1;
+        }
+        .btn-hover:hover::before {
+            transform: translateX(100%);
+        }
+        .btn-hover:hover {
+            color: #000;
+        }
+
+        .clip-slant {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        /* Modal Transitions */
+        .modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .modal.hidden .modal-content {
+            transform: scale(0.95) translateY(20px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-okuko-yellow selection:text-okuko-red">
+
+    <!-- Preloader -->
+    <div class="loader">
+        <h1 class="text-6xl md:text-9xl font-display font-bold text-white tracking-widest overflow-hidden">
+            <span class="loader-text inline-block">OKUKO</span>
+        </h1>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-8 px-6 md:px-12 flex justify-between items-center bg-transparent">
+        <!-- Logo -->
+        <a href="#" class="group relative z-50 flex items-center">
+            <img src="logo.png" alt="Okuko Logo" class="h-20 md:h-20 w-auto object-contain block">
+            <div class="ml-3 mt-1 h-1.5 w-10 bg-okuko-yellow transition-all duration-300 group-hover:w-full"></div>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="menu-btn" class="md:hidden z-50 text-okuko-dark focus:outline-none p-2">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <!-- Desktop Links -->
+        <div class="hidden md:flex space-x-8 font-sans font-bold text-sm tracking-[0.15em] uppercase items-center">
+             <!-- Language Switcher -->
+             <div class="flex items-center space-x-2 mr-4 border-r border-gray-300 pr-4">
+                <button onclick="setLanguage('fr')" class="hover:text-okuko-red transition-colors duration-300 text-okuko-red" id="lang-fr">FR</button>
+                <span>|</span>
+                <button onclick="setLanguage('en')" class="hover:text-okuko-red transition-colors duration-300 text-okuko-dark" id="lang-en">EN</button>
+            </div>
+
+            <a href="#story" class="hover:text-okuko-red transition-colors duration-300 relative group" data-i18n="nav_story">
+                L'Histoire
+                <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-okuko-red transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#menu" class="hover:text-okuko-red transition-colors duration-300 relative group" data-i18n="nav_menu">
+                Menu
+                <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-okuko-red transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#reservations" class="hover:text-okuko-red transition-colors duration-300 relative group" data-i18n="nav_reservations">
+                Réservations
+                <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-okuko-red transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <button onclick="openOrderModal()" class="px-8 py-4 bg-okuko-red text-white btn-hover shadow-xl shadow-okuko-red/20 font-bold tracking-widest" data-i18n="nav_order">
+                Commander
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-40 flex flex-col justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <!-- Mobile Lang Switcher -->
+        <div class="flex items-center space-x-4 mb-8 text-2xl font-bold">
+            <button onclick="setLanguage('fr'); toggleMobileMenu()" class="text-okuko-red">FR</button>
+            <span>|</span>
+            <button onclick="setLanguage('en'); toggleMobileMenu()" class="text-okuko-dark">EN</button>
+        </div>
+        <a href="#story" class="mobile-link text-5xl mb-8 font-display font-bold text-okuko-dark hover:text-okuko-red transition-colors" data-i18n="nav_story">L'Histoire</a>
+        <a href="#menu" class="mobile-link text-5xl mb-8 font-display font-bold text-okuko-dark hover:text-okuko-red transition-colors" data-i18n="nav_menu">Menu</a>
+        <a href="#reservations" class="mobile-link text-5xl mb-8 font-display font-bold text-okuko-dark hover:text-okuko-red transition-colors" data-i18n="nav_reservations">Réservations</a>
+        <button onclick="openOrderModal(); toggleMobileMenu()" class="mobile-link mt-8 px-12 py-5 bg-okuko-red text-white font-bold uppercase tracking-wider text-xl shadow-xl" data-i18n="nav_order_now">Commander</button>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-[90vh] md:min-h-screen flex items-center pt-20 overflow-hidden bg-okuko-gray">
+        <!-- Abstract Background Shapes -->
+        <div class="absolute top-0 right-0 w-3/4 h-full bg-white clip-slant z-0 hidden md:block"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-okuko-yellow rounded-full filter blur-[120px] opacity-20 z-0"></div>
+        
+        <div class="container mx-auto px-6 md:px-12 relative z-10 flex flex-col-reverse md:flex-row items-center gap-16 md:gap-24">
+            <!-- Text Content -->
+            <div class="w-full md:w-1/2 pt-10 md:pt-0">
+                <div class="overflow-hidden mb-6">
+                    <div class="flex items-center gap-4 hero-subtitle translate-y-full">
+                        <span class="h-0.5 w-12 bg-okuko-red"></span>
+                        <h2 class="text-okuko-red text-lg font-bold tracking-[0.25em] uppercase" data-i18n="hero_subtitle">Fast-Food, Good-Food</h2>
+                    </div>
+                </div>
+                <div class="overflow-hidden mb-8">
+                    <h1 class="hero-title text-7xl md:text-9xl font-display font-bold text-okuko-dark leading-[0.85] translate-y-full">
+                        <span data-i18n="hero_bold">100%</span> <br/>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-okuko-red to-orange-600" data-i18n="hero_flavors">CAMER</span>
+                    </h1>
+                </div>
+                <p class="hero-text text-gray-600 max-w-lg text-lg md:text-xl leading-relaxed mb-12 opacity-0 translate-y-10" data-i18n="hero_desc">
+                    Bienvenue chez OKUKO. Le Fast-Food, Good-food 100% camerounais où manger le poulet est un rituel.
+                </p>
+                <div class="hero-cta flex flex-wrap gap-6 opacity-0 translate-y-10">
+                    <a href="#reservations" class="px-10 py-5 bg-okuko-dark text-white font-bold tracking-widest uppercase btn-hover shadow-xl" data-i18n="btn_book">
+                        Réserver
+                    </a>
+                    <a href="#menu" class="px-10 py-5 border-2 border-okuko-dark text-okuko-dark font-bold tracking-widest uppercase hover:bg-okuko-dark hover:text-white transition-all duration-300" data-i18n="btn_menu">
+                        Voir le Menu
+                    </a>
+                </div>
+                
+                <!-- Quick Info -->
+                <div class="mt-16 flex gap-12 text-sm text-gray-500 font-sans hero-cta opacity-0 translate-y-10">
+                    <div>
+                        <span class="block text-okuko-dark font-bold uppercase tracking-wider mb-1" data-i18n="info_loc">Localisation</span>
+                        <span data-i18n="info_addr_val">Bonamoussadi, Douala</span>
+                    </div>
+                    <div>
+                        <span class="block text-okuko-dark font-bold uppercase tracking-wider mb-1" data-i18n="info_open">Ouverture</span>
+                        <span data-i18n="info_time_val">Toujours ouvert</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Image -->
+            <div class="w-full md:w-1/2 relative h-[60vh] md:h-[85vh]">
+                <div class="absolute inset-0 bg-okuko-red rounded-tl-[120px] rounded-br-[120px] transform rotate-3 scale-95 opacity-5"></div>
+                <img src="poulet.png" alt="Okuko Dish" class="w-full h-full object-cover rounded-tl-[120px] rounded-br-[120px] shadow-2xl hero-img scale-90 opacity-0">
+                
+                <!-- Floating Badge -->
+                <div class="absolute -bottom-8 -left-4 md:bottom-20 md:-left-12 bg-okuko-yellow p-6 rounded-full shadow-2xl animate-bounce-slow z-20">
+                    <div class="w-28 h-28 border-2 border-black rounded-full flex items-center justify-center text-center bg-okuko-yellow">
+                        <span class="font-display font-bold text-xl leading-none tracking-wider text-black">EST.<br>2024</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Marquee Text -->
+    <div class="py-10 bg-okuko-red overflow-hidden flex whitespace-nowrap -rotate-1 transform origin-left scale-105 z-20 relative border-y-4 border-white shadow-lg">
+        <div class="animate-marquee inline-block">
+            <span class="text-white font-display text-6xl mx-12 uppercase font-bold tracking-tight" data-i18n="marquee_1">Poulet • Rituel • Cameroun</span>
+            <span class="text-okuko-yellow font-display text-6xl mx-12 uppercase font-bold tracking-tight">///</span>
+            <span class="text-white font-display text-6xl mx-12 uppercase font-bold tracking-tight" data-i18n="marquee_2">100% Good Food</span>
+            <span class="text-okuko-yellow font-display text-6xl mx-12 uppercase font-bold tracking-tight">///</span>
+        </div>
+        <div class="animate-marquee inline-block" aria-hidden="true">
+            <span class="text-white font-display text-6xl mx-12 uppercase font-bold tracking-tight" data-i18n="marquee_1">Poulet • Rituel • Cameroun</span>
+            <span class="text-okuko-yellow font-display text-6xl mx-12 uppercase font-bold tracking-tight">///</span>
+            <span class="text-white font-display text-6xl mx-12 uppercase font-bold tracking-tight" data-i18n="marquee_2">100% Good Food</span>
+            <span class="text-okuko-yellow font-display text-6xl mx-12 uppercase font-bold tracking-tight">///</span>
+        </div>
+    </div>
+
+    <!-- Story Section -->
+    <section id="story" class="py-32 bg-white relative">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="flex flex-col md:flex-row items-start gap-20">
+                <!-- Image Grid -->
+                <div class="w-full md:w-1/2 grid grid-cols-2 gap-6 story-images-trigger sticky top-24">
+                    <div class="col-span-2 mb-4">
+                        <span class="text-okuko-red font-bold text-sm tracking-[0.3em] uppercase block mb-4" data-i18n="story_since">Depuis 2024</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1974&auto=format&fit=crop" alt="Grilling" class="w-full h-80 object-cover rounded-3xl shadow-lg mt-12 story-img-1">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=2070&auto=format&fit=crop" alt="Spices" class="w-full h-80 object-cover rounded-3xl shadow-lg story-img-2">
+                    <div class="absolute -z-10 -bottom-10 -right-10 w-64 h-64 bg-okuko-yellow rounded-full filter blur-[80px] opacity-40"></div>
+                </div>
+
+                <!-- Text Content -->
+                <div class="w-full md:w-1/2 story-content pt-12">
+                    <span class="text-okuko-red font-bold tracking-widest uppercase mb-4 block" data-i18n="story_philosophy">Notre Philosophie</span>
+                    <h2 class="text-6xl md:text-7xl font-display font-bold text-okuko-dark mb-10 leading-none">
+                        <span data-i18n="story_redefining">Plus qu'un</span> <br>
+                        <span class="relative inline-block mt-2">
+                             <span data-i18n="story_experience">Restaurant</span>
+                            <div class="absolute bottom-3 left-0 w-full h-4 bg-okuko-yellow -z-10 opacity-70"></div>
+                        </span>
+                    </h2>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-3 font-display uppercase text-okuko-dark" data-i18n="story_origin_title">Le Rituel</h3>
+                            <p class="text-gray-600 text-lg leading-relaxed" data-i18n="story_origin_text">
+                                Chez Okuko, manger le poulet est un rituel. Nous sommes un Fast-Food "Good-food" qui célèbre l'authenticité camerounaise. Nous ne faisons pas de compromis sur la qualité.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-bold mb-3 font-display uppercase text-okuko-dark" data-i18n="story_process_title">La Saveur</h3>
+                            <p class="text-gray-600 text-lg leading-relaxed" data-i18n="story_process_text">
+                                Nos recettes sont imprégnées des épices de chez nous, préparées avec soin pour offrir une expérience gustative inoubliable à chaque bouchée.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 p-8 bg-okuko-gray border-l-4 border-okuko-red">
+                        <p class="font-display text-2xl font-medium text-okuko-dark italic" data-i18n="story_quote">"Manger le poulet est un rituel."</p>
+                        <p class="mt-4 font-bold text-gray-500 uppercase tracking-wider text-sm" data-i18n="story_chef">— L'Équipe Okuko</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services / Features Strip -->
+    <section class="py-20 bg-okuko-dark text-white border-b border-gray-800">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                <div class="p-6">
+                    <div class="w-16 h-16 mx-auto bg-okuko-red rounded-full flex items-center justify-center mb-6 text-2xl">🔥</div>
+                    <h3 class="text-2xl font-display font-bold mb-3" data-i18n="feat_wood_title">Fast-Food</h3>
+                    <p class="text-gray-400" data-i18n="feat_wood_text">Service rapide sans compromis sur la qualité de nos plats.</p>
+                </div>
+                <div class="p-6">
+                    <div class="w-16 h-16 mx-auto bg-okuko-yellow rounded-full flex items-center justify-center mb-6 text-2xl text-black">🇨🇲</div>
+                    <h3 class="text-2xl font-display font-bold mb-3" data-i18n="feat_local_title">100% Camerounais</h3>
+                    <p class="text-gray-400" data-i18n="feat_local_text">Fier de nos racines, nous mettons en avant le savoir-faire local.</p>
+                </div>
+                <div class="p-6">
+                    <div class="w-16 h-16 mx-auto bg-okuko-red rounded-full flex items-center justify-center mb-6 text-2xl">🍗</div>
+                    <h3 class="text-2xl font-display font-bold mb-3" data-i18n="feat_spice_title">Good-Food</h3>
+                    <p class="text-gray-400" data-i18n="feat_spice_text">Des ingrédients frais pour une nourriture saine et délicieuse.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-32 bg-okuko-gray">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="text-center max-w-3xl mx-auto mb-20">
+                <span class="text-okuko-red uppercase tracking-widest font-bold text-sm block mb-4" data-i18n="menu_subtitle">Le Rituel</span>
+                <h2 class="text-6xl font-display font-bold text-okuko-dark mb-6" data-i18n="menu_title">Notre Menu</h2>
+                <p class="text-gray-600 text-lg" data-i18n="menu_desc">Une sélection de nos plats les plus appréciés.</p>
+            </div>
+
+            <!-- Categories -->
+            <div class="flex justify-center gap-8 mb-16 font-display font-bold uppercase text-lg text-gray-400">
+                <button class="text-okuko-red border-b-2 border-okuko-red pb-2" data-i18n="cat_all">Tous</button>
+                <button class="hover:text-okuko-dark transition-colors pb-2" data-i18n="cat_mains">Plats</button>
+                <button class="hover:text-okuko-dark transition-colors pb-2" data-i18n="cat_sides">Accompagnements</button>
+                <button class="hover:text-okuko-dark transition-colors pb-2" data-i18n="cat_drinks">Boissons</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Menu Item 1 -->
+                <div class="menu-item group bg-white p-6 rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col h-full">
+                    <div class="overflow-hidden rounded-2xl mb-8 h-72 w-full relative">
+                        <div class="absolute top-4 left-4 bg-okuko-yellow text-xs font-bold px-4 py-2 rounded-full z-10 uppercase tracking-wider shadow-md" data-i18n="badge_bestseller">Best-seller</div>
+                        <img src="https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?q=80&w=2070&auto=format&fit=crop" alt="Spiced Chicken" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div class="flex justify-between items-start mb-3 px-2">
+                        <h3 class="text-3xl font-display font-bold text-okuko-dark leading-tight" data-i18n="item_1_title">Rôti Épicé Okuko</h3>
+                        <span class="text-okuko-red font-bold text-2xl">5000 FCFA</span>
+                    </div>
+                    <p class="text-gray-500 px-2 mb-8 text-lg" data-i18n="item_1_desc">Demi-poulet rôti au feu de bois, glacé avec notre réduction signature au scotch bonnet.</p>
+                    <div class="mt-auto">
+                        <button onclick="openOrderModal('Rôti Épicé Okuko', 5000)" class="w-full py-4 rounded-xl bg-gray-100 text-okuko-dark font-bold uppercase tracking-widest hover:bg-okuko-red hover:text-white transition-colors duration-300" data-i18n="btn_add">Ajouter</button>
+                    </div>
+                </div>
+
+                <!-- Menu Item 2 -->
+                <div class="menu-item group bg-white p-6 rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col h-full">
+                    <div class="overflow-hidden rounded-2xl mb-8 h-72 w-full relative">
+                         <div class="absolute top-4 left-4 bg-okuko-dark text-white text-xs font-bold px-4 py-2 rounded-full z-10 uppercase tracking-wider shadow-md" data-i18n="badge_new">Nouveau</div>
+                        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop" alt="Wings" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div class="flex justify-between items-start mb-3 px-2">
+                        <h3 class="text-3xl font-display font-bold text-okuko-dark leading-tight" data-i18n="item_2_title">Ailes Pétard</h3>
+                        <span class="text-okuko-red font-bold text-2xl">3000 FCFA</span>
+                    </div>
+                    <p class="text-gray-500 px-2 mb-8 text-lg" data-i18n="item_2_desc">Ailes croustillantes frites deux fois, enrobées de notre sauce signature.</p>
+                    <div class="mt-auto">
+                        <button onclick="openOrderModal('Ailes Pétard', 3000)" class="w-full py-4 rounded-xl bg-gray-100 text-okuko-dark font-bold uppercase tracking-widest hover:bg-okuko-red hover:text-white transition-colors duration-300" data-i18n="btn_add">Ajouter</button>
+                    </div>
+                </div>
+
+                <!-- Menu Item 3 -->
+                <div class="menu-item group bg-white p-6 rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col h-full">
+                    <div class="overflow-hidden rounded-2xl mb-8 h-72 w-full">
+                        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=2026&auto=format&fit=crop" alt="Bowl" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div class="flex justify-between items-start mb-3 px-2">
+                        <h3 class="text-3xl font-display font-bold text-okuko-dark leading-tight" data-i18n="item_3_title">Bol Moisson</h3>
+                        <span class="text-okuko-red font-bold text-2xl">4000 FCFA</span>
+                    </div>
+                    <p class="text-gray-500 px-2 mb-8 text-lg" data-i18n="item_3_desc">Base de riz Jollof fumé, maïs grillé, avocat, plantains frits et poulet.</p>
+                    <div class="mt-auto">
+                        <button onclick="openOrderModal('Bol Moisson', 4000)" class="w-full py-4 rounded-xl bg-gray-100 text-okuko-dark font-bold uppercase tracking-widest hover:bg-okuko-red hover:text-white transition-colors duration-300" data-i18n="btn_add">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-20 text-center">
+                 <a href="#" class="inline-block px-12 py-5 border-2 border-okuko-dark rounded-full text-okuko-dark font-bold uppercase tracking-widest hover:bg-okuko-dark hover:text-white transition-all duration-300" data-i18n="btn_full_menu">Voir le Menu Complet (PDF)</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Section -->
+    <section id="reservations" class="py-32 relative overflow-hidden bg-okuko-dark text-white">
+        <!-- Decoration -->
+        <div class="absolute top-0 right-0 w-128 h-128 bg-okuko-red rounded-full filter blur-[200px] opacity-20 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-128 h-128 bg-okuko-yellow rounded-full filter blur-[200px] opacity-10 pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-col md:flex-row gap-20 items-center">
+                <div class="w-full md:w-1/2">
+                    <span class="text-okuko-yellow font-bold tracking-widest uppercase mb-4 block" data-i18n="res_subtitle">Réserver une Table</span>
+                    <h2 class="text-6xl md:text-8xl font-display font-bold mb-8 leading-none">
+                        <span data-i18n="res_title_1">Réservez</span> <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-okuko-yellow to-white" data-i18n="res_title_2">Votre Place</span>
+                    </h2>
+                    <p class="text-gray-400 mb-10 text-xl max-w-md leading-relaxed" data-i18n="res_desc">Que ce soit pour un rendez-vous, un festin en famille ou un déjeuner d'affaires, nous avons une table prête pour vous à Bonamoussadi.</p>
+                    
+                    <div class="flex gap-6 mb-12">
+                        <div class="text-center p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
+                            <span class="block text-4xl font-display font-bold text-okuko-red mb-1">4.9</span>
+                            <span class="text-xs text-gray-400 uppercase tracking-wider" data-i18n="stat_rating">Note</span>
+                        </div>
+                        <div class="text-center p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
+                            <span class="block text-4xl font-display font-bold text-okuko-yellow mb-1">100%</span>
+                            <span class="text-xs text-gray-400 uppercase tracking-wider" data-i18n="stat_diners">Camerounais</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/2 bg-white text-black p-10 md:p-14 rounded-[3rem] shadow-2xl relative">
+                    <h3 class="text-3xl font-display font-bold mb-8 text-okuko-dark" data-i18n="form_title">Détails de la Réservation</h3>
+                    <form class="space-y-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_date">Date</label>
+                                <input type="date" class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_time">Heure</label>
+                                <select class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                                    <option>12:00 PM</option>
+                                    <option>6:00 PM</option>
+                                    <option>7:00 PM</option>
+                                    <option>8:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                             <div>
+                                <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_guests">Invités</label>
+                                <select class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                                    <option data-i18n="opt_2ppl">2 Personnes</option>
+                                    <option data-i18n="opt_3ppl">3 Personnes</option>
+                                    <option data-i18n="opt_4ppl">4 Personnes</option>
+                                    <option data-i18n="opt_5ppl">5+ Personnes</option>
+                                </select>
+                            </div>
+                             <div>
+                                <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_occasion">Occasion</label>
+                                <select class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                                    <option data-i18n="opt_casual">Décontracté</option>
+                                    <option data-i18n="opt_bday">Anniversaire</option>
+                                    <option data-i18n="opt_anniv">Célébration</option>
+                                    <option data-i18n="opt_biz">Affaires</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_name">Nom Complet</label>
+                            <input type="text" placeholder="Votre Nom" class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2 tracking-wider text-gray-500" data-i18n="label_email">Email</label>
+                            <input type="email" placeholder="Okuko237@gmail.com" class="w-full bg-gray-100 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red transition-all">
+                        </div>
+                        <button type="submit" class="w-full bg-okuko-red text-white font-bold py-5 rounded-xl uppercase tracking-widest hover:bg-black transition-colors duration-300 shadow-xl shadow-okuko-red/30 mt-4" data-i18n="btn_confirm">
+                            Confirmer la Réservation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Popup Modal -->
+    <div id="order-modal" class="modal hidden fixed inset-0 z-[60] flex items-center justify-center">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeOrderModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="modal-content bg-white w-full max-w-2xl mx-4 rounded-3xl overflow-hidden shadow-2xl relative z-10 max-h-[90vh] flex flex-col">
+            <!-- Header -->
+            <div class="bg-okuko-red p-6 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h3 class="font-display font-bold text-2xl uppercase tracking-wider" data-i18n="modal_title">Commencez Votre Commande</h3>
+                    <p class="text-white/80 text-sm" data-i18n="modal_subtitle">Livraison ou À Emporter disponible</p>
+                </div>
+                <button onclick="closeOrderModal()" class="hover:bg-white/20 rounded-full p-2 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-8 overflow-y-auto">
+                <form id="order-form" onsubmit="event.preventDefault(); alert('Merci! Votre commande a été passée.'); closeOrderModal();">
+                    
+                    <!-- Item Selection -->
+                    <div class="mb-8">
+                        <label class="block text-xs font-bold uppercase mb-3 text-gray-500 tracking-wider" data-i18n="modal_select">Choisir un Article</label>
+                        <select id="item-select" class="w-full bg-gray-100 rounded-xl p-4 text-lg font-bold text-okuko-dark outline-none focus:ring-2 focus:ring-okuko-red border border-transparent">
+                            <option value="Rôti Épicé Okuko" data-price="5000">Rôti Épicé Okuko (5000 FCFA)</option>
+                            <option value="Ailes Pétard" data-price="3000">Ailes Pétard (3000 FCFA)</option>
+                            <option value="Bol Moisson" data-price="4000">Bol Moisson (4000 FCFA)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                         <!-- Quantity -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-3 text-gray-500 tracking-wider" data-i18n="modal_qty">Quantité</label>
+                            <div class="flex items-center bg-gray-100 rounded-xl overflow-hidden">
+                                <button type="button" onclick="adjustQty(-1)" class="px-4 py-4 hover:bg-gray-200 font-bold">-</button>
+                                <input type="number" id="qty-input" value="1" min="1" class="w-full bg-transparent text-center font-bold outline-none" readonly>
+                                <button type="button" onclick="adjustQty(1)" class="px-4 py-4 hover:bg-gray-200 font-bold">+</button>
+                            </div>
+                        </div>
+                        <!-- Order Type -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-3 text-gray-500 tracking-wider" data-i18n="modal_type">Type de Commande</label>
+                            <select class="w-full bg-gray-100 rounded-xl p-4 font-medium outline-none focus:ring-2 focus:ring-okuko-red">
+                                <option data-i18n="opt_delivery">Livraison</option>
+                                <option data-i18n="opt_pickup">À Emporter</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="border-gray-100 mb-8">
+                    
+                    <h4 class="font-display font-bold text-xl uppercase mb-6" data-i18n="modal_contact_title">Contact & Livraison</h4>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <input type="text" placeholder="Votre Nom" data-i18n-placeholder="ph_name" required class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <input type="tel" placeholder="Numéro de Téléphone" data-i18n-placeholder="ph_phone" required class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <textarea placeholder="Adresse de Livraison (Laisser vide pour À Emporter)" data-i18n-placeholder="ph_address" rows="3" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 outline-none focus:ring-2 focus:ring-okuko-red focus:bg-white transition-all"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full mt-8 bg-okuko-dark text-white font-bold py-5 rounded-xl uppercase tracking-widest hover:bg-okuko-red transition-colors duration-300 shadow-lg text-lg" data-i18n="btn_place_order">
+                        Commander
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white pt-32 pb-12 border-t border-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row justify-between items-start gap-16 mb-24">
+                <div class="max-w-md">
+                    <h3 class="text-6xl font-display font-bold text-okuko-red mb-6">OKUKO</h3>
+                    <p class="text-gray-500 text-lg leading-relaxed mb-8" data-i18n="footer_desc">
+                        Bienvenue chez OKUKO. Le Fast-Food, Good-food 100% camerounais où manger le poulet est un rituel.
+                    </p>
+                    <div class="flex space-x-4">
+                        <!-- Instagram -->
+                        <a href="https://instagram.com/okuko237" target="_blank" class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-okuko-red hover:text-white transition-all">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>
+                        <!-- TikTok -->
+                        <a href="https://tiktok.com/@okuko237" target="_blank" class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-okuko-red hover:text-white transition-all">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.65-1.55-1.09-.01 2.83.03 5.66-.02 8.5-.18 4.65-4.51 8.01-8.92 6.86-2.66-.69-4.71-2.75-5.38-5.42-.92-3.66 1.05-7.35 4.61-8.28.32-.08.64-.15.97-.18v4.16c-1.44.22-2.58 1.47-2.58 3 0 1.67 1.34 3.03 3.01 3.02 1.67-.01 3.01-1.37 3.01-3.03.01-3.18-.01-6.36.01-9.54.02-2.34-.01-4.68 0-7.02z"/></svg>
+                        </a>
+                        <!-- WhatsApp -->
+                        <a href="https://wa.me/message/Y7M6TSMYFW4DH1" target="_blank" class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-okuko-red hover:text-white transition-all">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-20">
+                    <div>
+                        <h4 class="font-bold uppercase tracking-widest mb-8 text-okuko-dark" data-i18n="footer_explore">Explorer</h4>
+                        <ul class="space-y-4 text-gray-500 text-lg">
+                            <li><a href="#" class="hover:text-okuko-red transition-colors" data-i18n="nav_menu">Menu</a></li>
+                            <li><a href="#" class="hover:text-okuko-red transition-colors" data-i18n="nav_story">L'Histoire</a></li>
+                            <li><a href="#" class="hover:text-okuko-red transition-colors" data-i18n="footer_careers">Carrières</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold uppercase tracking-widest mb-8 text-okuko-dark" data-i18n="footer_contact">Contact</h4>
+                        <ul class="space-y-4 text-gray-500 text-lg">
+                            <li data-i18n="contact_addr">Bonamoussadi (face Men Travel)</li>
+                            <li data-i18n="contact_city">Douala, Cameroun</li>
+                            <li><a href="tel:672687679" class="hover:text-okuko-red">+237 6 72 68 76 79</a></li>
+                            <li><a href="mailto:Okuko237@gmail.com" class="hover:text-okuko-red">Okuko237@gmail.com</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-center pt-10 border-t border-gray-100">
+                <p class="text-gray-400 text-sm">© 2024 Okuko. <span data-i18n="footer_rights">Tous droits réservés.</span></p>
+                <p class="text-gray-400 text-sm mt-2 md:mt-0" data-i18n="footer_tagline">Manger le poulet est un rituel.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Preloader Animation
+        const tlLoader = gsap.timeline();
+        tlLoader.to('.loader-text', {
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: "power4.out"
+        })
+        .to('.loader', {
+            y: '-100%',
+            duration: 1.2,
+            delay: 0.5,
+            ease: "power4.inOut"
+        });
+
+        // Hero Animations (starts after loader)
+        const tlHero = gsap.timeline({ delay: 2.2 }); // Delay to wait for loader
+        
+        tlHero.to('.hero-img', { opacity: 1, scale: 1, duration: 1.5, ease: "power3.out" })
+              .to('.hero-subtitle', { y: 0, duration: 0.8, ease: "power3.out" }, "-=1.0")
+              .to('.hero-title', { y: 0, duration: 1, ease: "power3.out", stagger: 0.2 }, "-=0.8")
+              .to('.hero-text', { y: 0, opacity: 1, duration: 0.8 }, "-=0.5")
+              .to('.hero-cta', { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, "-=0.6");
+
+        // Navbar Scroll Blur
+        const nav = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('nav-scrolled');
+                nav.classList.remove('py-8');
+            } else {
+                nav.classList.remove('nav-scrolled');
+                nav.classList.add('py-8');
+            }
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        function toggleMobileMenu() {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+                gsap.fromTo(mobileLinks, 
+                    {y: 50, opacity: 0}, 
+                    {y: 0, opacity: 1, stagger: 0.1, duration: 0.5, ease: 'power2.out'}
+                );
+            } else {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        menuBtn.addEventListener('click', toggleMobileMenu);
+
+        // Story Section Parallax & Reveal
+        gsap.from('.story-content', {
+            scrollTrigger: {
+                trigger: '#story',
+                start: 'top 70%',
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.story-img-1', {
+            scrollTrigger: {
+                trigger: '.story-images-trigger',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.5
+            },
+            y: -50,
+        });
+        
+        gsap.to('.story-img-2', {
+            scrollTrigger: {
+                trigger: '.story-images-trigger',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 2
+            },
+            y: -80,
+        });
+
+        // Menu Cards Hover Stagger
+        gsap.utils.toArray('.menu-item').forEach((item, i) => {
+            gsap.from(item, {
+                scrollTrigger: {
+                    trigger: '#menu',
+                    start: 'top 80%',
+                },
+                y: 100,
+                opacity: 0,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Reservation Section Reveal
+        gsap.from('#reservations form', {
+            scrollTrigger: {
+                trigger: '#reservations',
+                start: 'top 70%',
+            },
+            x: 50,
+            opacity: 0,
+            duration: 1,
+            ease: 'power3.out'
+        });
+
+        // Modal Logic
+        function openOrderModal(itemName = null, price = null) {
+            const modal = document.getElementById('order-modal');
+            const select = document.getElementById('item-select');
+            
+            modal.classList.remove('hidden');
+            
+            if (itemName) {
+                for(let i=0; i < select.options.length; i++) {
+                    if(select.options[i].value === itemName) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function adjustQty(amount) {
+            const input = document.getElementById('qty-input');
+            let current = parseInt(input.value);
+            if (current + amount >= 1) {
+                input.value = current + amount;
+            }
+        }
+
+        // --- Internationalization (i18n) Logic ---
+        
+        const translations = {
+            en: {
+                nav_story: "The Story",
+                nav_menu: "Menu",
+                nav_reservations: "Reservations",
+                nav_order: "Order Online",
+                nav_order_now: "Order Now",
+                hero_subtitle: "Fast-Food, Good-Food",
+                hero_bold: "100%",
+                hero_flavors: "CAMER",
+                hero_desc: "Welcome to OKUKO. The 100% Cameroonian Fast-Food, Good-food where eating chicken is a ritual.",
+                btn_book: "Book a Table",
+                btn_menu: "View Menu",
+                info_loc: "Location",
+                info_addr_val: "Bonamoussadi, Douala",
+                info_open: "Open",
+                info_time_val: "Always Open",
+                marquee_1: "Chicken • Ritual • Cameroon",
+                marquee_2: "100% Good Food",
+                story_since: "Since 2024",
+                story_philosophy: "Our Philosophy",
+                story_redefining: "More than a",
+                story_experience: "Restaurant",
+                story_origin_title: "The Ritual",
+                story_origin_text: "At Okuko, eating chicken is a ritual. We are a 'Good-food' Fast-Food that celebrates Cameroonian authenticity. We make no compromises on quality.",
+                story_process_title: "The Flavor",
+                story_process_text: "Our recipes are infused with local spices, prepared with care to offer an unforgettable taste experience in every bite.",
+                story_quote: "\"Eating chicken is a ritual.\"",
+                story_chef: "— The Okuko Team",
+                feat_wood_title: "Fast-Food",
+                feat_wood_text: "Quick service without compromising the quality of our dishes.",
+                feat_local_title: "100% Cameroonian",
+                feat_local_text: "Proud of our roots, we highlight local expertise.",
+                feat_spice_title: "Good-Food",
+                feat_spice_text: "Fresh ingredients for healthy and delicious food.",
+                menu_subtitle: "The Ritual",
+                menu_title: "Our Menu",
+                menu_desc: "A selection of our most beloved dishes.",
+                cat_all: "All",
+                cat_mains: "Mains",
+                cat_sides: "Sides",
+                cat_drinks: "Drinks",
+                badge_bestseller: "Bestseller",
+                badge_new: "New",
+                item_1_title: "Okuko Spiced Roast",
+                item_1_desc: "Half-bird wood-fire roasted chicken, glazed with our signature scotch bonnet reduction.",
+                btn_add: "Add",
+                item_2_title: "Firecracker Wings",
+                item_2_desc: "Double-fried crispy wings tossed in our signature sauce.",
+                item_3_title: "Harvest Bowl",
+                item_3_desc: "Smoky Jollof rice base, grilled corn, avocado, fried plantains, and chicken.",
+                btn_full_menu: "View Full Menu PDF",
+                res_subtitle: "Book A Table",
+                res_title_1: "Reserve",
+                res_title_2: "Your Seat",
+                res_desc: "Whether it's a date, a family feast, or a business lunch, we have a table ready for you in Bonamoussadi.",
+                stat_rating: "Rating",
+                stat_diners: "Cameroonian",
+                form_title: "Reservation Details",
+                label_date: "Date",
+                label_time: "Time",
+                label_guests: "Guests",
+                label_occasion: "Occasion",
+                label_name: "Full Name",
+                label_email: "Email",
+                btn_confirm: "Confirm Reservation",
+                opt_2ppl: "2 People",
+                opt_3ppl: "3 People",
+                opt_4ppl: "4 People",
+                opt_5ppl: "5+ People",
+                opt_casual: "Casual",
+                opt_bday: "Birthday",
+                opt_anniv: "Celebration",
+                opt_biz: "Business",
+                modal_title: "Start Your Order",
+                modal_subtitle: "Delivery or Pickup available",
+                modal_select: "Select Item",
+                modal_qty: "Quantity",
+                modal_type: "Order Type",
+                opt_delivery: "Delivery",
+                opt_pickup: "Pickup",
+                modal_contact_title: "Contact & Delivery",
+                ph_name: "Your Name",
+                ph_phone: "Phone Number",
+                ph_address: "Delivery Address (Leave empty for Pickup)",
+                btn_place_order: "Place Order",
+                footer_desc: "Welcome to OKUKO. The 100% Cameroonian Fast-Food, Good-food where eating chicken is a ritual.",
+                footer_explore: "Explore",
+                footer_careers: "Careers",
+                footer_contact: "Contact",
+                contact_addr: "Bonamoussadi (opp. Men Travel)",
+                contact_city: "Douala, Cameroon",
+                footer_rights: "All rights reserved.",
+                footer_tagline: "Eating chicken is a ritual."
+            },
+            fr: {
+                nav_story: "L'Histoire",
+                nav_menu: "Menu",
+                nav_reservations: "Réservations",
+                nav_order: "Commander",
+                nav_order_now: "Commander",
+                hero_subtitle: "Fast-Food, Good-Food",
+                hero_bold: "100%",
+                hero_flavors: "CAMER",
+                hero_desc: "Bienvenue chez OKUKO. Le Fast-Food, Good-food 100% camerounais où manger le poulet est un rituel.",
+                btn_book: "Réserver",
+                btn_menu: "Voir le Menu",
+                info_loc: "Localisation",
+                info_addr_val: "Bonamoussadi, Douala",
+                info_open: "Ouverture",
+                info_time_val: "Toujours ouvert",
+                marquee_1: "Poulet • Rituel • Cameroun",
+                marquee_2: "100% Good Food",
+                story_since: "Depuis 2024",
+                story_philosophy: "Notre Philosophie",
+                story_redefining: "Plus qu'un",
+                story_experience: "Restaurant",
+                story_origin_title: "Le Rituel",
+                story_origin_text: "Chez Okuko, manger le poulet est un rituel. Nous sommes un Fast-Food \"Good-food\" qui célèbre l'authenticité camerounaise. Nous ne faisons pas de compromis sur la qualité.",
+                story_process_title: "La Saveur",
+                story_process_text: "Nos recettes sont imprégnées des épices de chez nous, préparées avec soin pour offrir une expérience gustative inoubliable à chaque bouchée.",
+                story_quote: "\"Manger le poulet est un rituel.\"",
+                story_chef: "— L'Équipe Okuko",
+                feat_wood_title: "Fast-Food",
+                feat_wood_text: "Service rapide sans compromis sur la qualité de nos plats.",
+                feat_local_title: "100% Camerounais",
+                feat_local_text: "Fier de nos racines, nous mettons en avant le savoir-faire local.",
+                feat_spice_title: "Good-Food",
+                feat_spice_text: "Des ingrédients frais pour une nourriture saine et délicieuse.",
+                menu_subtitle: "Le Rituel",
+                menu_title: "Notre Menu",
+                menu_desc: "Une sélection de nos plats les plus appréciés.",
+                cat_all: "Tous",
+                cat_mains: "Plats",
+                cat_sides: "Accompagnements",
+                cat_drinks: "Boissons",
+                badge_bestseller: "Best-seller",
+                badge_new: "Nouveau",
+                item_1_title: "Rôti Épicé Okuko",
+                item_1_desc: "Demi-poulet rôti au feu de bois, glacé avec notre réduction signature au scotch bonnet.",
+                btn_add: "Ajouter",
+                item_2_title: "Ailes Pétard",
+                item_2_desc: "Ailes croustillantes frites deux fois, enrobées de notre sauce signature.",
+                item_3_title: "Bol Moisson",
+                item_3_desc: "Base de riz Jollof fumé, maïs grillé, avocat, plantains frits et poulet.",
+                btn_full_menu: "Voir le Menu Complet (PDF)",
+                res_subtitle: "Réserver une Table",
+                res_title_1: "Réservez",
+                res_title_2: "Votre Place",
+                res_desc: "Que ce soit pour un rendez-vous, un festin en famille ou un déjeuner d'affaires, nous avons une table prête pour vous à Bonamoussadi.",
+                stat_rating: "Note",
+                stat_diners: "Camerounais",
+                form_title: "Détails de la Réservation",
+                label_date: "Date",
+                label_time: "Heure",
+                label_guests: "Invités",
+                label_occasion: "Occasion",
+                label_name: "Nom Complet",
+                label_email: "Email",
+                btn_confirm: "Confirmer la Réservation",
+                opt_2ppl: "2 Personnes",
+                opt_3ppl: "3 Personnes",
+                opt_4ppl: "4 Personnes",
+                opt_5ppl: "5+ Personnes",
+                opt_casual: "Décontracté",
+                opt_bday: "Anniversaire",
+                opt_anniv: "Célébration",
+                opt_biz: "Affaires",
+                modal_title: "Commencez Votre Commande",
+                modal_subtitle: "Livraison ou À Emporter disponible",
+                modal_select: "Choisir un Article",
+                modal_qty: "Quantité",
+                modal_type: "Type de Commande",
+                opt_delivery: "Livraison",
+                opt_pickup: "À Emporter",
+                modal_contact_title: "Contact & Livraison",
+                ph_name: "Votre Nom",
+                ph_phone: "Numéro de Téléphone",
+                ph_address: "Adresse de Livraison (Laisser vide pour À Emporter)",
+                btn_place_order: "Commander",
+                footer_desc: "Bienvenue chez OKUKO. Le Fast-Food, Good-food 100% camerounais où manger le poulet est un rituel.",
+                footer_explore: "Explorer",
+                footer_careers: "Carrières",
+                footer_contact: "Contact",
+                contact_addr: "Bonamoussadi (face Men Travel)",
+                contact_city: "Douala, Cameroun",
+                footer_rights: "Tous droits réservés.",
+                footer_tagline: "Manger le poulet est un rituel."
+            }
+        };
+
+        let currentLang = 'fr';
+
+        function setLanguage(lang) {
+            if (lang !== 'en' && lang !== 'fr') return;
+            
+            currentLang = lang;
+            const content = translations[lang];
+
+            // 1. Update text content
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (content[key]) {
+                    el.innerText = content[key];
+                }
+            });
+
+            // 2. Update placeholders
+            const inputs = document.querySelectorAll('[data-i18n-placeholder]');
+            inputs.forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (content[key]) {
+                    el.placeholder = content[key];
+                }
+            });
+
+            // 3. Update styling of language buttons
+            const btnFr = document.getElementById('lang-fr');
+            const btnEn = document.getElementById('lang-en');
+
+            if (lang === 'fr') {
+                btnFr.classList.add('text-okuko-red', 'font-bold');
+                btnFr.classList.remove('text-okuko-dark');
+                btnEn.classList.add('text-okuko-dark');
+                btnEn.classList.remove('text-okuko-red', 'font-bold');
+            } else {
+                btnEn.classList.add('text-okuko-red', 'font-bold');
+                btnEn.classList.remove('text-okuko-dark');
+                btnFr.classList.add('text-okuko-dark');
+                btnFr.classList.remove('text-okuko-red', 'font-bold');
+            }
+        }
+
+        // Initialize Language (Default is FR via HTML, but ensuring state)
+        // setLanguage('fr'); 
+
+    </script>
+    <style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 4s ease-in-out infinite;
+        }
+    </style>
+</body>
+</html>
